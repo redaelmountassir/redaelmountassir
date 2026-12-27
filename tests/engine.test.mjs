@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BreakoutEngine, H, W} from '../site/arcade/engine.mjs';
+
+test('new game is ready with three lives and a complete board',()=>{const g=new BreakoutEngine();assert.equal(g.status,'ready');assert.equal(g.lives,3);assert.equal(g.bricks.length,50);assert.equal(g.score,0);});
+test('wall reflection stays inside the playfield',()=>{const g=new BreakoutEngine();g.launch();Object.assign(g.ball,{x:15,y:280,vx:-300,vy:0});g.tick(.02);assert.ok(g.ball.vx>0);assert.ok(g.ball.x>=14);});
+test('paddle collision returns the ball upward',()=>{const g=new BreakoutEngine();g.launch();Object.assign(g.ball,{x:g.paddle.x+g.paddle.w/2,y:g.paddle.y-8,vx:0,vy:300});g.tick(.02);assert.ok(g.ball.vy<0);assert.equal(g.lives,3);});
+test('hitting an exposed brick removes it and adds ten points',()=>{const g=new BreakoutEngine();g.launch();const b=g.bricks[40];Object.assign(g.ball,{x:b.x+b.w/2,y:b.y+b.h+9,vx:0,vy:-300});g.tick(.02);assert.equal(b.alive,false);assert.equal(g.score,10);assert.equal(g.bricks.filter(x=>x.alive).length,49);});
+test('a lost ball spends one life and waits for another launch',()=>{const g=new BreakoutEngine();g.launch();g.ball.y=H+10;g.ball.vy=200;g.tick(.01);assert.equal(g.lives,2);assert.equal(g.status,'ready');g.lives=1;g.launch();g.ball.y=H+10;g.tick(.01);assert.equal(g.status,'gameover');g.launch();assert.equal(g.lives,3);assert.equal(g.status,'running');});
+test('pause freezes motion and resume restarts it',()=>{const g=new BreakoutEngine();g.launch();g.pause();const before={...g.ball};g.tick(.05);assert.deepEqual(g.ball,before);g.pause();g.tick(.02);assert.notEqual(g.ball.y,before.y);});
+test('the final brick clears a wave and preserves score for the next wave',()=>{const g=new BreakoutEngine();g.launch();g.bricks.forEach(b=>b.alive=false);const b=g.bricks[0];b.alive=true;Object.assign(g.ball,{x:b.x+b.w/2,y:b.y+b.h+9,vx:0,vy:-300});g.tick(.02);assert.equal(g.status,'won');g.launch();assert.equal(g.level,2);assert.equal(g.score,10);assert.equal(g.bricks.filter(x=>x.alive).length,50);});
+test('long sessions preserve finite positions and bounded paddles',()=>{const g=new BreakoutEngine();g.launch();for(let i=0;i<6000;i++){if(g.status!=='running')g.launch();g.target=g.ball.x;g.tick(1/60);assert.ok(Number.isFinite(g.ball.x)&&Number.isFinite(g.ball.y));assert.ok(g.paddle.x>=10&&g.paddle.x+g.paddle.w<=W-10);}assert.ok(g.best>=10);});

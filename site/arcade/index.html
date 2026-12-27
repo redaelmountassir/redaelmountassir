@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151226"><title>RedaOS / Breakout</title>
+<style>
+:root{color-scheme:dark;--cyan:#77eff2;--pink:#ff80cf;--ink:#f1e8fa;--muted:#b5a6c6;--edge:#6b527c}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0e0d1b;font:14px/1.6 ui-monospace,Consolas,monospace;min-height:100vh;background-image:radial-gradient(ellipse at 50% 20%,#42204d55,transparent 65%)}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:980px;margin:38px auto;padding:0 24px}.eyebrow{color:var(--pink);letter-spacing:.18em;font-size:11px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:12px 0 8px;letter-spacing:-.06em}h1 span{color:var(--cyan)}.intro{margin:0;color:var(--muted)}.links{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.window{margin-top:26px;border:1px solid var(--edge);background:#151226;box-shadow:5px 5px 0 #40234444}.hud{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--edge);color:var(--muted);font-size:12px}.hud b{color:var(--cyan);font-size:16px;margin-left:8px}canvas{display:block;width:100%;height:auto;aspect-ratio:800/460;touch-action:none;outline:none}canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 18px;border-top:1px solid var(--edge)}button{border:1px solid var(--edge);background:#21182f;color:var(--ink);font:inherit;padding:9px 17px;cursor:pointer;border-radius:0}button:hover,button:focus-visible{border-color:var(--cyan);outline:none}button.primary{color:#141024;background:var(--cyan);border-color:var(--cyan);font-weight:bold}.status{color:var(--muted);font-size:12px;margin-left:auto}.notes{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:28px;color:var(--muted);font-size:12px}.notes p{margin:0}.notes b{display:block;color:var(--pink);margin-bottom:5px}footer{margin:26px 0;color:#89769c;font-size:11px}@media(max-width:600px){.shell{margin:22px auto;padding:0 12px}.top{align-items:flex-start;flex-direction:column;gap:14px}.notes{grid-template-columns:1fr;gap:15px}.status{width:100%;margin-left:0}.hud{padding:10px;font-size:10px}.hud b{font-size:14px;margin-left:2px}.controls{padding:12px}.window{margin-top:20px}}
+</style></head><body><main class="shell"><header class="top"><div><div class="eyebrow">REDAOS / ARCADE.EXE</div><h1>One more <span>brick.</span></h1><p class="intro">A little physics. A little neon. A quick reset.</p></div><nav class="links"><a href="../clock/index.html">Live clock ↗</a><a href="https://github.com/redaelmountassir">GitHub ↗</a><a href="https://redaos.netlify.app">Portfolio ↗</a></nav></header>
+<section class="window" aria-label="Breakout game"><div class="hud"><span>SCORE<b id="score">0000</b></span><span>LIVES<b id="lives">3</b></span><span>WAVE<b id="wave">01</b></span><span>BEST<b id="best">0000</b></span></div><canvas id="board" width="800" height="460" tabindex="0" aria-label="Breakout. Move with left and right arrows, A and D, mouse or touch. Space launches and pauses.">Use a current browser with Canvas support to play Breakout.</canvas><div class="controls"><button type="button" class="primary" id="launch">Launch game</button><button type="button" id="pause">Pause</button><button type="button" id="restart">Restart</button><span id="status" class="status" role="status" aria-live="polite">Ready. Move the paddle, then launch.</span></div></section>
+<div class="notes"><p><b>HOW TO PLAY</b>Clear every brick. Move with A/D, the arrow keys, your mouse, or a finger on the game. Space launches or pauses. You have three lives.</p><p><b>SMALL DETAILS</b>The ball angle depends on where it meets the paddle. Clearing a wave raises the speed. Your best score stays in this browser.</p></div><footer>C:\REDAOS&gt; making room for a little play_</footer></main><script>
+const W = 800, H = 460;
+const colors = ['#ffd7aa', '#ff9acb', '#d69cff', '#a5b5ff', '#77eff2'];
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+class BreakoutEngine {
+  constructor() { this.best = 0; this.reset(); }
+  reset() {
+    this.score = 0; this.lives = 3; this.level = 1;
+    this.paddle = {x: W/2-54, y: 413, w: 108, h: 10};
+    this.direction = 0; this.target = null; this.makeBoard(); this.serve();
+  }
+  makeBoard() {
+    this.bricks = [];
+    for (let row=0;row<5;row++) for (let col=0;col<10;col++)
+      this.bricks.push({x: 31+col*74, y: 75+row*27, w: 67, h: 18, row, alive: true});
+  }
+  serve() {
+    this.status = 'ready';
+    this.ball = {x: this.paddle.x+this.paddle.w/2, y: this.paddle.y-9, vx: 0, vy: 0, r: 6};
+    this.trail = [];
+  }
+  launch() {
+    if (this.status === 'gameover') this.reset();
+    if (this.status === 'won') {this.level++; this.makeBoard(); this.serve();}
+    if (this.status === 'paused') {this.status='running'; return;}
+    if (this.status === 'ready') {
+      const speed = 335+Math.min(this.level-1, 8)*24;
+      this.ball.vx = speed*0.43; this.ball.vy = -speed*Math.sqrt(1-0.43**2);
+      this.status='running';
+    }
+  }
+  pause() {if (this.status==='running') this.status='paused'; else if(this.status==='paused') this.status='running';}
+  tick(dt) {
+    dt = clamp(dt, 0, 0.05);
+    if (!['ready','running'].includes(this.status)) return;
+    if (this.target !== null) this.paddle.x = clamp(this.target-this.paddle.w/2, 10, W-this.paddle.w-10);
+    else this.paddle.x = clamp(this.paddle.x+this.direction*510*dt, 10, W-this.paddle.w-10);
+    if (this.status==='ready') {this.ball.x=this.paddle.x+this.paddle.w/2;return;}
+    const steps = Math.max(1, Math.ceil(Math.hypot(this.ball.vx,this.ball.vy)*dt/4));
+    for(let i=0;i<steps && this.status==='running';i++) this.advance(dt/steps);
+    this.trail.unshift({x:this.ball.x,y:this.ball.y}); this.trail.length=Math.min(this.trail.length,7);
+  }
+  advance(dt) {
+    const b=this.ball,p=this.paddle,oldX=b.x,oldY=b.y;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.x<b.r+8){b.x=b.r+8;b.vx=Math.abs(b.vx);}
+    if(b.x>W-b.r-8){b.x=W-b.r-8;b.vx=-Math.abs(b.vx);}
+    if(b.y<b.r+44){b.y=b.r+44;b.vy=Math.abs(b.vy);}
+    if(b.vy>0 && oldY+b.r<=p.y+2 && b.y+b.r>=p.y && b.x+b.r>=p.x && b.x-b.r<=p.x+p.w) {
+      const hit=clamp((b.x-(p.x+p.w/2))/(p.w/2),-1,1), speed=Math.min(620,Math.hypot(b.vx,b.vy)*1.02);
+      const angle=hit*Math.PI*0.36;
+      b.vx=speed*Math.sin(angle);b.vy=-Math.max(155,speed*Math.cos(angle));b.y=p.y-b.r-0.1;
+    }
+    for(const brick of this.bricks) {
+      if(!brick.alive || b.x+b.r<brick.x || b.x-b.r>brick.x+brick.w || b.y+b.r<brick.y || b.y-b.r>brick.y+brick.h) continue;
+      brick.alive=false;this.score+=10;this.best=Math.max(this.best,this.score);
+      if(oldX+b.r<=brick.x || oldX-b.r>=brick.x+brick.w) b.vx*=-1;else b.vy*=-1;
+      if(this.bricks.every(x=>!x.alive))this.status='won';
+      break;
+    }
+    if(b.y>H+b.r){this.lives--;if(this.lives<=0)this.status='gameover';else this.serve();}
+  }
+}
+
+function drawGame(ctx, game, now=0) {
+  ctx.save();
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#120f24');bg.addColorStop(1,'#221032');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#9a85c7';
+  for(let i=0;i<46;i++){const x=(i*163+41)%W,y=(i*73+19)%270;ctx.globalAlpha=.25+(i%4)*.12;ctx.fillRect(x,y,1.2,1.2);}ctx.globalAlpha=1;
+  ctx.save();ctx.beginPath();ctx.arc(400,260,111,0,Math.PI*2);ctx.clip();
+  const sun=ctx.createLinearGradient(0,145,0,374);sun.addColorStop(0,'#ffbfa3');sun.addColorStop(.5,'#fb69c6');sun.addColorStop(1,'#60376b');ctx.globalAlpha=.17;ctx.fillStyle=sun;ctx.fillRect(285,145,230,230);
+  ctx.fillStyle='#1b102d';for(let y=200;y<374;y+=15)ctx.fillRect(285,y,230,6);ctx.restore();
+  ctx.strokeStyle='#51c7d6';ctx.globalAlpha=.15;ctx.lineWidth=1;
+  for(let x=-800;x<1600;x+=130){ctx.beginPath();ctx.moveTo(400,275);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=290;y<H;y+=Math.max(12,(y-250)*.18)){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.globalAlpha=1;
+  ctx.strokeStyle='#705286';ctx.strokeRect(.5,.5,W-1,H-1);
+  ctx.fillStyle='#ff80cf';ctx.font='15px DejaVu Sans Mono, monospace';ctx.textAlign='left';ctx.fillText('REDAOS / BREAKOUT',20,28);
+  ctx.fillStyle='#b8a2ed';ctx.font='12px DejaVu Sans Mono, monospace';ctx.textAlign='right';ctx.fillText('WAVE '+String(game.level).padStart(2,'0')+'  /  [-] [#] [X]',W-20,28);
+  ctx.strokeStyle='#43334f';ctx.beginPath();ctx.moveTo(0,42);ctx.lineTo(W,42);ctx.stroke();
+  for(const brick of game.bricks)if(brick.alive){ctx.globalAlpha=.88;ctx.fillStyle=colors[brick.row];ctx.fillRect(brick.x,brick.y,brick.w,brick.h);ctx.globalAlpha=1;ctx.fillStyle='#ffffff55';ctx.fillRect(brick.x,brick.y,brick.w,2);ctx.fillStyle='#17102799';ctx.fillRect(brick.x+4,brick.y+5,2,7);}
+  for(let i=game.trail.length-1;i>=0;i--){const t=game.trail[i];ctx.globalAlpha=(1-i/8)*.22;ctx.fillStyle='#ff80cf';ctx.beginPath();ctx.arc(t.x,t.y,Math.max(2,game.ball.r-i*.45),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+  ctx.shadowBlur=12;ctx.shadowColor='#77eff2';ctx.fillStyle='#77eff2';ctx.fillRect(game.paddle.x,game.paddle.y,game.paddle.w,game.paddle.h);ctx.shadowBlur=0;
+  ctx.fillStyle='#fff5e8';ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#a899bd';ctx.font='11px DejaVu Sans Mono, monospace';ctx.textAlign='left';ctx.fillText('MOVE: A/D · ARROWS · DRAG',20,H-16);ctx.textAlign='right';ctx.fillText('SPACE: LAUNCH / PAUSE',W-20,H-16);
+  if(game.status!=='running') {
+    const title={ready:'READY TO PLAY',paused:'PAUSED',won:'WAVE CLEARED',gameover:'GAME OVER'}[game.status];
+    const sub={ready:'SPACE OR TAP LAUNCH',paused:'SPACE OR TAP RESUME',won:'LAUNCH THE NEXT WAVE',gameover:'TAP LAUNCH TO TRY AGAIN'}[game.status];
+    ctx.fillStyle='#130e25ed';ctx.fillRect(205,227,390,101);ctx.strokeStyle='#b8a2ed';ctx.strokeRect(205,227,390,101);
+    ctx.textAlign='center';ctx.fillStyle='#ff80cf';ctx.font='bold 25px DejaVu Sans Mono, monospace';ctx.fillText(title,400,267);ctx.fillStyle='#e3d8ee';ctx.font='12px DejaVu Sans Mono, monospace';ctx.fillText(sub,400,296);
+  }
+  ctx.restore();
+}
+
+(()=>{'use strict';
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');if(!ctx){document.getElementById('status').textContent='Canvas is unavailable in this browser.';return;}
+const game=new BreakoutEngine();try{game.best=Math.max(0,Number(localStorage.getItem('redaos-breakout-best'))||0);}catch{}
+const score=document.getElementById('score'),lives=document.getElementById('lives'),wave=document.getElementById('wave'),best=document.getElementById('best'),status=document.getElementById('status'),launch=document.getElementById('launch'),pause=document.getElementById('pause');
+let lastStatus='',savedBest=game.best,previous=0;const pressed=new Set();
+function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}fit();window.addEventListener('resize',fit);
+function launchGame(){game.launch();canvas.focus({preventScroll:true});}launch.addEventListener('click',launchGame);pause.addEventListener('click',()=>game.pause());document.getElementById('restart').addEventListener('click',()=>{game.reset();canvas.focus({preventScroll:true});});
+function move(event){const rect=canvas.getBoundingClientRect();game.target=(event.clientX-rect.left)*W/rect.width;}
+canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',event=>{move(event);canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});if(game.status!=='running')game.launch();});
+window.addEventListener('keydown',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','Enter'].includes(event.code)){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(event.repeat&&['Space','Enter'].includes(event.code))return;if(event.code==='Space'||event.code==='Enter'){if(game.status==='running')game.pause();else game.launch();}else{pressed.add(event.code);game.target=null;game.direction=(pressed.has('ArrowRight')||pressed.has('KeyD')?1:0)-(pressed.has('ArrowLeft')||pressed.has('KeyA')?1:0);}}});
+window.addEventListener('keyup',event=>{pressed.delete(event.code);game.direction=(pressed.has('ArrowRight')||pressed.has('KeyD')?1:0)-(pressed.has('ArrowLeft')||pressed.has('KeyA')?1:0);});
+function stop(){pressed.clear();game.direction=0;if(game.status==='running')game.pause();}window.addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+function frame(time){const dt=previous?Math.min((time-previous)/1000,.05):0;previous=time;game.tick(dt);drawGame(ctx,game,time);score.textContent=String(game.score).padStart(4,'0');lives.textContent=String(game.lives);wave.textContent=String(game.level).padStart(2,'0');best.textContent=String(game.best).padStart(4,'0');
+if(game.status!==lastStatus){lastStatus=game.status;status.textContent={ready:'Ready. Move the paddle, then launch.',running:'Keep it moving.',paused:'Paused. Resume when you are ready.',won:'Wave cleared. Launch the next wave.',gameover:'Three lives spent. Give it another go.'}[game.status];launch.textContent={ready:'Launch game',running:'Game running',paused:'Resume',won:'Next wave',gameover:'Play again'}[game.status];pause.textContent=game.status==='paused'?'Resume':'Pause';}
+if(game.best>savedBest){savedBest=game.best;try{localStorage.setItem('redaos-breakout-best',String(savedBest));}catch{}}
+requestAnimationFrame(frame);}requestAnimationFrame(frame);
+})();
+</script></body></html>

@@ -1,3 +1,5 @@
+<div align="center">
+
 ```diff
 #  +------------------------------------------------------------------------------+   
 @@ |  REDAOS.EXE / HEADLESS                                         [-] [#] [X]   | @@
@@ -27,7 +29,9 @@
 @@ |  MECHANICAL ENGINEERING @ PENN / PHILADELPHIA                                | @@
 #  +------------------------------------------------------------------------------+   
 ```
-           
+
+</div>
+
 <p align="center">
   <a href="https://redaos.netlify.app">ENTER REDAOS</a> &nbsp; / &nbsp;
   <a href="https://redaos.netlify.app/simple/">PROJECT GALLERY</a> &nbsp; / &nbsp;
@@ -35,11 +39,42 @@
   <a href="mailto:redaelmountassir0@gmail.com">SAY HELLO</a>
 </p>
 
-## `about.txt`
+## 🧑‍💻 `about.yml`
 
 ### To CAD, or not to CAD?
 
-I'm **Reda Elmountassir**, a mechanical engineering student at **the University of Pennsylvania** and a full-stack developer based in **Philadelphia**.
+<a href="https://redaelmountassir.github.io/redaelmountassir/clock/" title="Open the live Philadelphia clock">
+  <img align="right" src="assets/clock.svg" width="226" alt="Philadelphia clock snapshot. Click to open a live clock.">
+</a>
+
+```yaml
+name: Reda Elmountassir
+based_in: Philadelphia, PA
+heritage: Moroccan
+
+education:
+  university: University of Pennsylvania
+  major: Mechanical Engineering & Applied Mechanics
+  expected_graduation: 2029
+
+interests:
+  - Robotics & mechatronics
+  - Mechanical design & fabrication
+  - Simulation & real-time graphics
+  - Game development
+
+background:
+  - Museum robotics
+  - Full-stack development
+  - Developer mentoring
+
+hobbies: [Soccer, Art, Travel, Gaming, Rap music]
+currently_building: "__________"
+currently_learning: "__________"
+seeking: Summer 2027 engineering internships
+```
+
+<br clear="right">
 
 > Passion is the ultimate motivator.
 
@@ -49,7 +84,7 @@ Teaching and mentoring students from underrepresented communities in Philly have
 
 **Looking for Summer 2027 internships** in mechanical design, robotics, manufacturing, or testing. Philadelphia is home; I'm also open to opportunities elsewhere.
 
-## `impact.log`
+## 📊 `impact.log`
 
 Some milestones from projects and teams I've contributed to:
 
@@ -58,7 +93,15 @@ Some milestones from projects and teams I've contributed to:
 | **Nonprofit websites** | **Intern cohorts mentored** | **Mechanical showcases** |
 | Coded by | Coded by | The Franklin Institute |
 
-## `workbench/`
+<p align="center">
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img src="assets/github-stats.svg" width="420" alt="Verified public repository statistics, without a rank or streak."></a>
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img src="assets/languages.svg" width="420" alt="Public repository mix by primary language. This measures repositories, not proficiency."></a>
+</p>
+
+<p align="center"><sub>Public snapshots · language shares count one primary language per original repository.</sub></p>
+
+
+## 🛠️ `workbench/`
 
 | Project | What I explored |
 | :--- | :--- |
@@ -70,25 +113,39 @@ Some milestones from projects and teams I've contributed to:
 
 My **[portfolio gallery](https://redaos.netlify.app/simple/#projects)** also has the builds that don't fit neatly into a code repository.
 
-## `toolbox.sys`
+## ⚙️ `toolbox.sys`
 
 - **Design & fabrication:** SolidWorks · CSWA · FEA · basic GD&T · laser cutting · 3D printing
 - **Physical computing:** Arduino · Raspberry Pi · circuitry · soldering
 - **Analysis & graphics:** Python · NumPy · C++ · C# · HLSL · Unity · Blender
 - **Web & software:** JavaScript / TypeScript · React · Next.js · Gatsby · SQL · Docker
 
-## `away-from-keyboard.txt`
+## 🌴 `away-from-keyboard.txt`
 
 Proud of my **Moroccan roots** and the different perspectives people bring to a team. Away from the workbench, I'm into soccer, travel, rap, sketching, painting, and video games.
 
 And yes: **Go Birds!**
 
+## 🕹️ `arcade/`
+
+A short break between projects.
+
+<p align="center">
+  <a href="https://redaelmountassir.github.io/redaelmountassir/arcade/"><img src="assets/pong.gif" width="640" alt="A neon ASCII-style Pong animation in attract mode. Click to launch Breakout."></a>
+</p>
+
+<p align="center">
+  <a href="https://redaelmountassir.github.io/redaelmountassir/arcade/"><b>▶ LAUNCH BREAKOUT</b></a> &nbsp; / &nbsp;
+  <a href="https://redaelmountassir.github.io/redaelmountassir/clock/">OPEN LIVE CLOCK</a>
+</p>
+
+Breakout supports keyboard, mouse, and touch. The live clock has Philadelphia, Casablanca, and UTC views.
+
+
 <!-- Fill in these optional blanks, or remove this details block before publishing. -->
 <details>
 <summary><b>On my desk</b> — the next save point</summary>
 
-- **Currently building:** __________
-- **Currently learning or exploring:** __________
 - **An idea I'd love collaborators for:** __________
 - **CAD / build files I'd like to share:** __________
 
