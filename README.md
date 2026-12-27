@@ -1,4 +1,4 @@
-<div align="center">
+<p align="center">
 <pre><code>+------------------------------------------------------------------------------+
 |  REDAOS.EXE / WORKSHOP                                         [_] [#] [X]   |
 +------------------------------------------------------------------------------+
@@ -26,7 +26,7 @@
 |  C:\REDAOS&gt; make something worth sharing_                                    |
 |  MECHANICAL ENGINEERING @ PENN / PHILADELPHIA                                |
 +------------------------------------------------------------------------------+</code></pre>
-</div>
+</p>
 
 <p align="center">
   <a href="https://redaos.netlify.app">ENTER REDAOS</a> &nbsp; / &nbsp;
