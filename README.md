@@ -1,3 +1,8 @@
+<div align="center">
+  <table>
+    <tr>
+      <td>
+        <pre>
 ```diff
 #   +------------------------------------------------------------------------------+   
 @@ |  REDAOS.EXE / HEADLESS                                         [-] [#] [X]   | @@
@@ -27,7 +32,12 @@
 @@ |  MECHANICAL ENGINEERING @ PENN / PHILADELPHIA                                | @@
 #  +------------------------------------------------------------------------------+   
 ```
-
+        <pre>
+      </td>
+    </tr>
+  </table>
+</div>
+           
 <p align="center">
   <a href="https://redaos.netlify.app">ENTER REDAOS</a> &nbsp; / &nbsp;
   <a href="https://redaos.netlify.app/simple/">PROJECT GALLERY</a> &nbsp; / &nbsp;
