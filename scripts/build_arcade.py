@@ -12,3 +12,4 @@ published_assets = root / 'site/assets'
 published_assets.mkdir(exist_ok=True)
 for font in ('retro_font.woff2', 'retro_font_fancy.woff2'):
     copy2(root / 'assets' / font, published_assets / font)
+copy2(root / 'assets' / 'wall_tex.png', published_assets / 'wall_tex.png')

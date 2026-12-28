@@ -6,6 +6,7 @@ on:
     paths:
       - site/**
       - assets/retro_font*.woff2
+      - assets/wall_tex.png
       - scripts/build_arcade.py
       - scripts/arcade.template.html
       - .github/workflows/pages.yml
