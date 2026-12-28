@@ -88,8 +88,8 @@ Some milestones from projects and teams I've contributed to:
 | Coded by | Coded by | The Franklin Institute |
 
 <p align="center">
-  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=redaelmountassir&amp;theme=radical&amp;bg_color=151226&amp;title_color=ff80cf&amp;text_color=eae0f5&amp;icon_color=77eff2&amp;border_color=66527e&amp;hide_logo=true" alt="GitHub account statistics for redaelmountassir, loaded from GitHub Profile Summary Cards."></a>
-  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=redaelmountassir&amp;theme=radical&amp;bg_color=151226&amp;title_color=ff80cf&amp;text_color=eae0f5&amp;icon_color=77eff2&amp;border_color=66527e" alt="Languages used in redaelmountassir public repositories, loaded from GitHub Profile Summary Cards."></a>
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=redaelmountassir&amp;theme=radical&amp;bg_color=1f0728&amp;title_color=f6019d&amp;text_color=f5f9ff&amp;icon_color=f9c80e&amp;border_color=920075&amp;hide_logo=true" alt="GitHub account statistics for redaelmountassir, loaded from GitHub Profile Summary Cards."></a>
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=redaelmountassir&amp;theme=radical&amp;bg_color=1f0728&amp;title_color=f6019d&amp;text_color=f5f9ff&amp;icon_color=f9c80e&amp;border_color=920075" alt="Languages used in redaelmountassir public repositories, loaded from GitHub Profile Summary Cards."></a>
 </p>
 
 <p align="center"><sub>Hosted GitHub data · language usage describes repository contents, not proficiency.</sub></p>

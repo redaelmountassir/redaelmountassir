@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - site/**
+      - assets/retro_font*.woff2
       - scripts/build_arcade.py
       - scripts/arcade.template.html
       - .github/workflows/pages.yml
