@@ -5,10 +5,10 @@
   "updated_past_year": 7,
   "languages_by_primary_repo_count": {
     "JavaScript": 7,
-    "HTML": 2,
-    "C#": 1,
-    "C++": 1
+    "HTML": 3,
+    "C++": 1,
+    "C#": 1
   },
-  "language_repositories": 11,
-  "generated_at": "2026-12-27T07:28:02+00:00"
+  "language_repositories": 12,
+  "generated_at": "2026-12-28T00:25:13+00:00"
 }
