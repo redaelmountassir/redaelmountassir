@@ -1,11 +1,7 @@
 export const W = 800, H = 460;
 export const colors = ['#023788', '#650d89', '#920075', '#f6019d', '#f9c80e'];
 const stars = (() => {
-  let seed = 0x5eed1234;
-  const random = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 0x100000000;
-  };
+  const random = Math.random;
   return Array.from({length: 200}, () => {
     return {
       x: Math.floor(random() * (W / 2)) * 2,
