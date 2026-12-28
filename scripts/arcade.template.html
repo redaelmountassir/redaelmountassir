@@ -1,26 +1,508 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151226"><title>RedaOS / Breakout</title>
-<style>
-:root{color-scheme:dark;--cyan:#77eff2;--pink:#ff80cf;--ink:#f1e8fa;--muted:#b5a6c6;--edge:#6b527c}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0e0d1b;font:14px/1.6 ui-monospace,Consolas,monospace;min-height:100vh;background-image:radial-gradient(ellipse at 50% 20%,#42204d55,transparent 65%)}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:980px;margin:38px auto;padding:0 24px}.eyebrow{color:var(--pink);letter-spacing:.18em;font-size:11px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:12px 0 8px;letter-spacing:-.06em}h1 span{color:var(--cyan)}.intro{margin:0;color:var(--muted)}.links{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.window{margin-top:26px;border:1px solid var(--edge);background:#151226;box-shadow:5px 5px 0 #40234444}.hud{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--edge);color:var(--muted);font-size:12px}.hud b{color:var(--cyan);font-size:16px;margin-left:8px}canvas{display:block;width:100%;height:auto;aspect-ratio:800/460;touch-action:none;outline:none}canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 18px;border-top:1px solid var(--edge)}button{border:1px solid var(--edge);background:#21182f;color:var(--ink);font:inherit;padding:9px 17px;cursor:pointer;border-radius:0}button:hover,button:focus-visible{border-color:var(--cyan);outline:none}button.primary{color:#141024;background:var(--cyan);border-color:var(--cyan);font-weight:bold}.status{color:var(--muted);font-size:12px;margin-left:auto}.notes{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:28px;color:var(--muted);font-size:12px}.notes p{margin:0}.notes b{display:block;color:var(--pink);margin-bottom:5px}footer{margin:26px 0;color:#89769c;font-size:11px}@media(max-width:600px){.shell{margin:22px auto;padding:0 12px}.top{align-items:flex-start;flex-direction:column;gap:14px}.notes{grid-template-columns:1fr;gap:15px}.status{width:100%;margin-left:0}.hud{padding:10px;font-size:10px}.hud b{font-size:14px;margin-left:2px}.controls{padding:12px}.window{margin-top:20px}}
-</style></head><body><main class="shell"><header class="top"><div><div class="eyebrow">REDAOS / ARCADE.EXE</div><h1>One more <span>brick.</span></h1><p class="intro">A little physics. A little neon. A quick reset.</p></div><nav class="links"><a href="../clock/index.html">Live clock ↗</a><a href="https://github.com/redaelmountassir">GitHub ↗</a><a href="https://redaos.netlify.app">Portfolio ↗</a></nav></header>
-<section class="window" aria-label="Breakout game"><div class="hud"><span>SCORE<b id="score">0000</b></span><span>LIVES<b id="lives">3</b></span><span>WAVE<b id="wave">01</b></span><span>BEST<b id="best">0000</b></span></div><canvas id="board" width="800" height="460" tabindex="0" aria-label="Breakout. Move with left and right arrows, A and D, mouse or touch. Space launches and pauses.">Use a current browser with Canvas support to play Breakout.</canvas><div class="controls"><button type="button" class="primary" id="launch">Launch game</button><button type="button" id="pause">Pause</button><button type="button" id="restart">Restart</button><span id="status" class="status" role="status" aria-live="polite">Ready. Move the paddle, then launch.</span></div></section>
-<div class="notes"><p><b>HOW TO PLAY</b>Clear every brick. Move with A/D, the arrow keys, your mouse, or a finger on the game. Space launches or pauses. You have three lives.</p><p><b>SMALL DETAILS</b>The ball angle depends on where it meets the paddle. Clearing a wave raises the speed. Your best score stays in this browser.</p></div><footer>C:\REDAOS&gt; making room for a little play_</footer></main><script>
-__ENGINE__
-(()=>{'use strict';
-const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');if(!ctx){document.getElementById('status').textContent='Canvas is unavailable in this browser.';return;}
-const game=new BreakoutEngine();try{game.best=Math.max(0,Number(localStorage.getItem('redaos-breakout-best'))||0);}catch{}
-const score=document.getElementById('score'),lives=document.getElementById('lives'),wave=document.getElementById('wave'),best=document.getElementById('best'),status=document.getElementById('status'),launch=document.getElementById('launch'),pause=document.getElementById('pause');
-let lastStatus='',savedBest=game.best,previous=0;const pressed=new Set();
-function fit(){const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}fit();window.addEventListener('resize',fit);
-function launchGame(){game.launch();canvas.focus({preventScroll:true});}launch.addEventListener('click',launchGame);pause.addEventListener('click',()=>game.pause());document.getElementById('restart').addEventListener('click',()=>{game.reset();canvas.focus({preventScroll:true});});
-function move(event){const rect=canvas.getBoundingClientRect();game.target=(event.clientX-rect.left)*W/rect.width;}
-canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',event=>{move(event);canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});if(game.status!=='running')game.launch();});
-window.addEventListener('keydown',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','Enter'].includes(event.code)){if(document.activeElement.tagName==='BUTTON')return;event.preventDefault();if(event.repeat&&['Space','Enter'].includes(event.code))return;if(event.code==='Space'||event.code==='Enter'){if(game.status==='running')game.pause();else game.launch();}else{pressed.add(event.code);game.target=null;game.direction=(pressed.has('ArrowRight')||pressed.has('KeyD')?1:0)-(pressed.has('ArrowLeft')||pressed.has('KeyA')?1:0);}}});
-window.addEventListener('keyup',event=>{pressed.delete(event.code);game.direction=(pressed.has('ArrowRight')||pressed.has('KeyD')?1:0)-(pressed.has('ArrowLeft')||pressed.has('KeyA')?1:0);});
-function stop(){pressed.clear();game.direction=0;if(game.status==='running')game.pause();}window.addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-function frame(time){const dt=previous?Math.min((time-previous)/1000,.05):0;previous=time;game.tick(dt);drawGame(ctx,game,time);score.textContent=String(game.score).padStart(4,'0');lives.textContent=String(game.lives);wave.textContent=String(game.level).padStart(2,'0');best.textContent=String(game.best).padStart(4,'0');
-if(game.status!==lastStatus){lastStatus=game.status;status.textContent={ready:'Ready. Move the paddle, then launch.',running:'Keep it moving.',paused:'Paused. Resume when you are ready.',won:'Wave cleared. Launch the next wave.',gameover:'Three lives spent. Give it another go.'}[game.status];launch.textContent={ready:'Launch game',running:'Game running',paused:'Resume',won:'Next wave',gameover:'Play again'}[game.status];pause.textContent=game.status==='paused'?'Resume':'Pause';}
-if(game.best>savedBest){savedBest=game.best;try{localStorage.setItem('redaos-breakout-best',String(savedBest));}catch{}}
-requestAnimationFrame(frame);}requestAnimationFrame(frame);
-})();
-</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#1f0728" />
+    <title>RedaOS / Breakout</title>
+    <style>
+      @font-face {
+        font-family: "RedaOS";
+        src: url("../../assets/retro_font.woff2") format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "RedaOS Fancy";
+        src: url("../../assets/retro_font_fancy.woff2") format("woff2");
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --blue-accent: #023788;
+        --purple-accent: #650d89;
+        --burgundy-accent: #920075;
+        --pink-accent: #f6019d;
+        --yellow-accent: #f9c80e;
+        --black-primary: #1f0728;
+        --dark-primary: #353c45;
+        --light-primary: #6e83a1;
+        --white-primary: #f5f9ff;
+        --purple-watermark: #291632;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--white-primary);
+        background: var(--black-primary);
+        font:
+          14px/1.6 "RedaOS",
+          ui-monospace,
+          Consolas,
+          monospace;
+        min-height: 100vh;
+      }
+      a {
+        color: var(--pink-accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .shell {
+        max-width: 980px;
+        margin: 38px auto;
+        padding: 0 24px;
+      }
+      .eyebrow {
+        color: var(--pink-accent);
+        letter-spacing: 0.18em;
+        font-size: 11px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      h1 {
+        font-family: "RedaOS Fancy", "RedaOS", monospace;
+        font-size: clamp(48px, 10vw, 64px);
+        line-height: 1.15;
+        margin: 12px 0 8px;
+        letter-spacing: -0.06em;
+      }
+      h1 span {
+        color: var(--yellow-accent);
+      }
+      .intro {
+        margin: 0;
+        color: var(--light-primary);
+      }
+      .links {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+      .links a {
+        position: relative;
+        text-decoration: none;
+      }
+      .links a::after {
+        position: absolute;
+        right: 0;
+        bottom: -4px;
+        left: 0;
+        height: 2px;
+        background: var(--pink-accent);
+        content: "";
+        opacity: 0;
+        transform: translateY(4px);
+        transition:
+          opacity 180ms steps(3, end),
+          transform 180ms steps(3, end);
+      }
+      .links a:hover::after,
+      .links a:focus-visible::after {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .window {
+        margin-top: 26px;
+        border: 2px solid transparent;
+        border-image: linear-gradient(
+            to top,
+            var(--purple-accent),
+            var(--blue-accent)
+          )
+          1;
+        background: var(--purple-watermark);
+        box-shadow: 5px 5px 0 #29163288;
+      }
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 13px 18px;
+        border-bottom: 2px solid var(--blue-accent);
+        color: var(--white-primary);
+        font-size: 12px;
+      }
+      .hud b {
+        font-family: "RedaOS", monospace;
+        color: var(--yellow-accent);
+        font-size: 16px;
+        margin-left: 8px;
+        font-weight: 100;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 800/460;
+        touch-action: none;
+        outline: none;
+      }
+      canvas:focus-visible {
+        outline: 2px solid var(--white-primary);
+        outline-offset: 2px;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 16px 18px;
+        border-top: 2px solid var(--purple-accent);
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 2px solid var(--purple-accent);
+        background: var(--black-primary);
+        color: var(--white-primary);
+        font: inherit;
+        padding: 9px 17px;
+        cursor: pointer;
+        border-radius: 0;
+        outline: 2px solid transparent;
+        outline-offset: 10px;
+        transition:
+          outline-color 180ms steps(5, end),
+          outline-offset 180ms steps(5, end);
+      }
+      .button-icon {
+        display: block;
+        width: 24px;
+        height: 24px;
+        flex: none;
+        image-rendering: pixelated;
+      }
+      .button-icon[hidden] {
+        display: none;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: var(--white-primary);
+        outline-color: var(--white-primary);
+        outline-offset: -2px;
+      }
+      button.primary {
+        color: var(--black-primary);
+        background: var(--yellow-accent);
+        border-color: var(--yellow-accent);
+        font-weight: bold;
+      }
+      .status {
+        color: var(--light-primary);
+        font-size: 12px;
+        margin-left: auto;
+      }
+      .notes {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        color: var(--light-primary);
+        font-size: 12px;
+      }
+      .notes p {
+        margin: 0;
+      }
+      .notes b {
+        display: block;
+        color: var(--pink-accent);
+        margin-bottom: 5px;
+      }
+      footer {
+        margin: 26px 0;
+        color: var(--light-primary);
+        font-size: 11px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .links a::after {
+          transition: none;
+        }
+        button {
+          transition: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .shell {
+          margin: 22px auto;
+          padding: 0 12px;
+        }
+        .top {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .notes {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .status {
+          width: 100%;
+          margin-left: 0;
+        }
+        .hud {
+          padding: 10px;
+          font-size: 10px;
+        }
+        .hud b {
+          font-size: 14px;
+          margin-left: 2px;
+        }
+        .controls {
+          padding: 12px;
+        }
+        .window {
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div>
+          <div class="eyebrow">REDAOS / ARCADE.EXE</div>
+          <h1>Brick Breaker</span></h1>
+          <p class="intro">Sure hope this isn't copyrighted.</p>
+        </div>
+        <nav class="links">
+          <a href="https://github.com/redaelmountassir">&gt; GitHub</a>
+          <a href="https://redaos.netlify.app">&gt; Portfolio</a>
+        </nav>
+      </header>
+      <section class="window" aria-label="Breakout game">
+        <div class="hud">
+          <span>SCORE: <b id="score">0000</b></span
+          ><span>LIVES: <b id="lives">3</b></span
+          ><span>WAVE: <b id="wave">01</b></span
+          ><span>BEST: <b id="best">0000</b></span>
+        </div>
+        <canvas
+          id="board"
+          width="800"
+          height="460"
+          tabindex="0"
+          aria-label="Breakout. Move with left and right arrows, A and D, mouse or touch. Space launches and pauses."
+          >Use a current browser with Canvas support to play Breakout.</canvas
+        >
+        <div class="controls">
+          <button type="button" class="primary" id="launch">
+            <svg class="button-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M9 5h2v2H9v10h2v2H9v2H7V3h2v2Zm4 12h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-2-2h-2V9h2v2Zm-2-2h-2V7h2v2Z"
+              />
+            </svg>
+            <span id="launch-label">Launch game</span></button
+          ><button type="button" id="pause">
+            <svg
+              class="button-icon"
+              id="pause-icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="M10 20H4V4h6v16Zm8-16v16h-6V4h6Z"
+              />
+            </svg>
+            <svg
+              class="button-icon"
+              id="resume-icon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              hidden
+            >
+              <path
+                fill="currentColor"
+                d="M9 5h2v2H9v10h2v2H9v2H7V3h2v2Zm4 12h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2v-2h2v2Zm-2-2h-2V9h2v2Zm-2-2h-2V7h2v2Z"
+              />
+            </svg>
+            <span id="pause-label">Pause</span></button
+          ><button type="button" id="restart">
+            <svg class="button-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M13 20H9V18H13V20ZM19 14H23V16H21V18H19V20H17V18H15V16H13V14H17V8H19V14ZM9 18H7V16H9V18ZM7 6H9V8H11V10H7V16H5V10H1V8H3V6H5V4H7V6ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"
+              />
+            </svg>
+            <span>Restart</span></button
+          ><span id="status" class="status" role="status" aria-live="polite"
+            >Ready. Move the paddle, then launch.</span
+          >
+        </div>
+      </section>
+      <div class="notes">
+        <p>
+          <b>HOW TO PLAY</b>Clear every brick. Move with A/D, the arrow keys,
+          your mouse, or a finger on the game. Space launches or pauses. You
+          have three lives.
+        </p>
+        <p>
+          <b>SMALL DETAILS</b>The ball angle depends on where it meets the
+          paddle. Clearing a wave raises the speed. Your best score stays in
+          this browser.
+        </p>
+      </div>
+      <footer>C:\REDAOS&gt; running arcade.exe...</footer>
+    </main>
+    <script>
+      __ENGINE__(() => {
+        "use strict";
+        const canvas = document.getElementById("board"),
+          ctx = canvas.getContext("2d");
+        if (!ctx) {
+          document.getElementById("status").textContent =
+            "Canvas is unavailable in this browser.";
+          return;
+        }
+        const game = new BreakoutEngine();
+        try {
+          game.best = Math.max(
+            0,
+            Number(localStorage.getItem("redaos-breakout-best")) || 0,
+          );
+        } catch {}
+        const score = document.getElementById("score"),
+          lives = document.getElementById("lives"),
+          wave = document.getElementById("wave"),
+          best = document.getElementById("best"),
+          status = document.getElementById("status"),
+          launch = document.getElementById("launch"),
+          launchLabel = document.getElementById("launch-label"),
+          pause = document.getElementById("pause"),
+          pauseLabel = document.getElementById("pause-label"),
+          pauseIcon = document.getElementById("pause-icon"),
+          resumeIcon = document.getElementById("resume-icon");
+        let lastStatus = "",
+          savedBest = game.best,
+          previous = 0;
+        const pressed = new Set();
+        function fit() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        fit();
+        window.addEventListener("resize", fit);
+        function launchGame() {
+          game.launch();
+          canvas.focus({ preventScroll: true });
+        }
+        launch.addEventListener("click", launchGame);
+        pause.addEventListener("click", () => game.pause());
+        document.getElementById("restart").addEventListener("click", () => {
+          game.reset();
+          canvas.focus({ preventScroll: true });
+        });
+        function move(event) {
+          const rect = canvas.getBoundingClientRect();
+          game.target = ((event.clientX - rect.left) * W) / rect.width;
+        }
+        canvas.addEventListener("pointermove", move);
+        canvas.addEventListener("pointerdown", (event) => {
+          move(event);
+          canvas.setPointerCapture(event.pointerId);
+          canvas.focus({ preventScroll: true });
+          if (game.status !== "running") game.launch();
+        });
+        window.addEventListener("keydown", (event) => {
+          if (
+            ["INPUT", "TEXTAREA", "SELECT"].includes(
+              document.activeElement.tagName,
+            )
+          )
+            return;
+          if (
+            [
+              "ArrowLeft",
+              "ArrowRight",
+              "KeyA",
+              "KeyD",
+              "Space",
+              "Enter",
+            ].includes(event.code)
+          ) {
+            if (document.activeElement.tagName === "BUTTON") return;
+            event.preventDefault();
+            if (event.repeat && ["Space", "Enter"].includes(event.code)) return;
+            if (event.code === "Space" || event.code === "Enter") {
+              if (game.status === "running") game.pause();
+              else game.launch();
+            } else {
+              pressed.add(event.code);
+              game.target = null;
+              game.direction =
+                (pressed.has("ArrowRight") || pressed.has("KeyD") ? 1 : 0) -
+                (pressed.has("ArrowLeft") || pressed.has("KeyA") ? 1 : 0);
+            }
+          }
+        });
+        window.addEventListener("keyup", (event) => {
+          pressed.delete(event.code);
+          game.direction =
+            (pressed.has("ArrowRight") || pressed.has("KeyD") ? 1 : 0) -
+            (pressed.has("ArrowLeft") || pressed.has("KeyA") ? 1 : 0);
+        });
+        function stop() {
+          pressed.clear();
+          game.direction = 0;
+          if (game.status === "running") game.pause();
+        }
+        window.addEventListener("blur", stop);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stop();
+        });
+        function frame(time) {
+          const dt = previous ? Math.min((time - previous) / 1000, 0.05) : 0;
+          previous = time;
+          game.tick(dt);
+          drawGame(ctx, game, time);
+          score.textContent = String(game.score).padStart(4, "0");
+          lives.textContent = String(game.lives);
+          wave.textContent = String(game.level).padStart(2, "0");
+          best.textContent = String(game.best).padStart(4, "0");
+          if (game.status !== lastStatus) {
+            lastStatus = game.status;
+            status.textContent = {
+              ready: "Ready. Move the paddle, then launch.",
+              running: "Keep it moving.",
+              paused: "Paused. Resume when you are ready.",
+              won: "Wave cleared. Launch the next wave.",
+              gameover: "Three lives spent. Give it another go.",
+            }[game.status];
+            launchLabel.textContent = {
+              ready: "Launch game",
+              running: "Game running",
+              paused: "Resume",
+              won: "Next wave",
+              gameover: "Play again",
+            }[game.status];
+            const isPaused = game.status === "paused";
+            pauseLabel.textContent = isPaused ? "Resume" : "Pause";
+            pauseIcon.hidden = isPaused;
+            resumeIcon.hidden = !isPaused;
+          }
+          if (game.best > savedBest) {
+            savedBest = game.best;
+            try {
+              localStorage.setItem("redaos-breakout-best", String(savedBest));
+            } catch {}
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>

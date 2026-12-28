@@ -1,4 +1,4 @@
-name: Publish RedaOS arcade and clock
+name: Publish RedaOS arcade
 on:
   workflow_dispatch:
   push:

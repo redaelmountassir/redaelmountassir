@@ -43,10 +43,6 @@
 
 ### To CAD, or not to CAD?
 
-<a href="https://redaelmountassir.github.io/redaelmountassir/clock/" title="Open the live Philadelphia clock">
-  <img align="right" src="assets/clock.svg" width="226" alt="Philadelphia clock snapshot. Click to open a live clock.">
-</a>
-
 ```yaml
 name: Reda Elmountassir
 based_in: Philadelphia, PA
@@ -74,8 +70,6 @@ currently_learning: "__________"
 seeking: Summer 2027 engineering internships
 ```
 
-<br clear="right">
-
 > Passion is the ultimate motivator.
 
 I like projects that give me a reason to open SolidWorks, write some code, and head to the workshop. My work has taken me from interactive robotics exhibits at The Franklin Institute to websites for nonprofits and real-time cloud rendering. I enjoy making things that are useful, educational, or just fun to explore.
@@ -94,11 +88,11 @@ Some milestones from projects and teams I've contributed to:
 | Coded by | Coded by | The Franklin Institute |
 
 <p align="center">
-  <a href="https://github.com/redaelmountassir?tab=repositories"><img src="assets/github-stats.svg" width="420" alt="Verified public repository statistics, without a rank or streak."></a>
-  <a href="https://github.com/redaelmountassir?tab=repositories"><img src="assets/languages.svg" width="420" alt="Public repository mix by primary language. This measures repositories, not proficiency."></a>
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=redaelmountassir&amp;theme=radical&amp;bg_color=151226&amp;title_color=ff80cf&amp;text_color=eae0f5&amp;icon_color=77eff2&amp;border_color=66527e&amp;hide_logo=true" alt="GitHub account statistics for redaelmountassir, loaded from GitHub Profile Summary Cards."></a>
+  <a href="https://github.com/redaelmountassir?tab=repositories"><img height="200" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=redaelmountassir&amp;theme=radical&amp;bg_color=151226&amp;title_color=ff80cf&amp;text_color=eae0f5&amp;icon_color=77eff2&amp;border_color=66527e" alt="Languages used in redaelmountassir public repositories, loaded from GitHub Profile Summary Cards."></a>
 </p>
 
-<p align="center"><sub>Public snapshots · language shares count one primary language per original repository.</sub></p>
+<p align="center"><sub>Hosted GitHub data · language usage describes repository contents, not proficiency.</sub></p>
 
 
 ## 🛠️ `workbench/`
@@ -135,11 +129,10 @@ A short break between projects.
 </p>
 
 <p align="center">
-  <a href="https://redaelmountassir.github.io/redaelmountassir/arcade/"><b>▶ LAUNCH BREAKOUT</b></a> &nbsp; / &nbsp;
-  <a href="https://redaelmountassir.github.io/redaelmountassir/clock/">OPEN LIVE CLOCK</a>
+  <a href="https://redaelmountassir.github.io/redaelmountassir/arcade/"><b>▶ LAUNCH BREAKOUT</b></a>
 </p>
 
-Breakout supports keyboard, mouse, and touch. The live clock has Philadelphia, Casablanca, and UTC views.
+Breakout supports keyboard, mouse, and touch.
 
 
 <!-- Fill in these optional blanks, or remove this details block before publishing. -->
